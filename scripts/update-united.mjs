@@ -40,7 +40,7 @@ export function parseEvents(events, teamId = TEAM_ID) {
       date: ev.date,
       result,
       us: a, them: b,
-      opponent: (them.team && (them.team.shortDisplayName || them.team.displayName)) || "their opponent",
+      opponent: (them.team && (them.team.displayName || them.team.shortDisplayName)) || "their opponent",
       home: us.homeAway === "home",
       pens,
       competition: (ev.league && ev.league.name) || (ev.season && ev.season.slug) || ""
