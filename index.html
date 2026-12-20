@@ -285,6 +285,11 @@ img.photo { grid-area: photo; padding: 0; border: 0; margin: 0; width: 230px; he
   .hero { grid-template-areas: "photo" "intro" "audit"; grid-template-rows: auto; }
   img.photo { width: 160px; }
 }
+.facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 62ch; }
+.facts li { font-size: 18px; line-height: 1.5; padding-left: 22px; position: relative; }
+.facts li::before { content: ""; position: absolute; left: 0; top: .72em; width: 10px; height: 2px; background: var(--accent); }
+.facts a { color: var(--accent); text-decoration-color: currentColor; text-decoration-thickness: 1px; }
+.facts a:hover { color: var(--ink); }
 :root.hokie { --accent: var(--hokie); }
 </style>
 </head>
@@ -348,10 +353,16 @@ img.photo { grid-area: photo; padding: 0; border: 0; margin: 0; width: 230px; he
     <section class="block" id="about">
       <div><h2>About</h2></div>
       <div class="prose">
-        <p class="lead">I'm Joel, a first-year at Virginia Tech from Chantilly, Virginia, studying Computational Modeling and Data Analytics.</p>
-        <p>Most of what I build sits where data, AI and security meet. I made an AI security auditor on the NIST and MITRE frameworks, and at VT Hacks I ran the data side of CampusCals, which took 2nd out of about 50 teams. I've also picked up Network+, AWS and Azure certs along the way.</p>
-        <p>On campus I'm the social media chair for CS Careers and a member of ASA. Away from the laptop I'm usually lifting, or talking about cars with anyone who'll listen.</p>
-        <p>Right now I'm looking for internships and research. If you're working on something in data, AI or security, I'd love to hear about it.</p>
+        <ul class="facts">
+          <li>I'm 18 and studying Computational Modeling and Data Analytics at <a href="https://www.vt.edu/">Virginia Tech</a></li>
+          <li>I grew up in Chantilly, Virginia and went to Chantilly High School</li>
+          <li>On campus I'm the social media chair for CS Careers and a member of the African Student Association</li>
+          <li>My team took 2nd at <a href="#work">VT Hacks</a> with an app that tells you what to eat on campus</li>
+          <li>I built an <a href="#work">AI security auditor</a> that checks other AI systems against NIST and MITRE frameworks</li>
+          <li>I wrote a <a href="#writing">paper</a> on how Calc 1 optimization is what trains machine learning models</li>
+          <li>Before college I was a summer scholar at George Mason's Tech &amp; Policy Institute and earned my <a href="#credentials">Network+, AWS and Azure certs</a></li>
+          <li>Outside of code I lift and talk about cars with anyone who'll listen</li>
+        </ul>
       </div>
     </section>
 
