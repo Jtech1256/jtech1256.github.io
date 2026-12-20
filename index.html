@@ -290,6 +290,21 @@ img.photo { grid-area: photo; padding: 0; border: 0; margin: 0; width: 230px; he
 .facts li::before { content: ""; position: absolute; left: 0; top: .72em; width: 10px; height: 2px; background: var(--accent); }
 .facts a { color: var(--accent); text-decoration-color: currentColor; text-decoration-thickness: 1px; }
 .facts a:hover { color: var(--ink); }
+
+/* name hover: United mood */
+#name { cursor: default; outline-offset: 6px; }
+.mood { margin: 14px 0 0; font: 13px var(--mono); color: var(--muted); min-height: 1.6em; }
+.mood-real { display: none; color: var(--ink); }
+.mood-real b { color: #DA291C; font-weight: 500; font-variant-numeric: tabular-nums; }
+.hero:has(#name:hover) .mood-hint, .hero:has(#name:focus) .mood-hint, .mood.show .mood-hint { display: none; }
+.hero:has(#name:hover) .mood-real, .hero:has(#name:focus) .mood-real, .mood.show .mood-real { display: inline; }
+
+/* ggmu */
+:root.united { --accent: #DA291C; }
+.fx { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+.toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 51; background: var(--ink); color: var(--bg); font: 13px var(--mono); padding: 10px 16px; border-radius: 999px; max-width: calc(100vw - 32px); text-align: center; }
+.ggmu-btn { font: 500 .85em var(--mono); cursor: pointer; padding: 1px 8px; margin: 0 2px; border-radius: 6px; border: 1px solid #DA291C; background: transparent; color: #DA291C; vertical-align: 1px; }
+.ggmu-btn:hover { background: #DA291C; color: #fff; }
 :root.hokie { --accent: var(--hokie); }
 </style>
 </head>
@@ -313,7 +328,8 @@ img.photo { grid-area: photo; padding: 0; border: 0; margin: 0; width: 230px; he
     <div class="hero">
       <div>
         <p class="eyebrow">Virginia Tech · CMDA · Class of 2030</p>
-        <div class="namerow"><h1><span>Joel</span><span>Gashaw<span class="dot">.</span></span></h1></div>
+        <div class="namerow"><h1 id="name" tabindex="0" aria-describedby="mood"><span>Joel</span><span>Gashaw<span class="dot">.</span></span></h1></div>
+        <p class="mood" id="mood" aria-live="polite"><span class="mood-hint">Hover my name for a life update</span><span class="mood-real" id="mood-real">Days since Manchester United last won: <b id="mu-days">0</b></span></p>
         <p class="rotator" aria-label="I am a data engineer, a secure builder, a Hokie, a PC tinkerer and a researcher.">
           <span aria-hidden="true">I am a <span class="word" id="word">data engineer</span><span class="caret"></span></span>
         </p>
@@ -361,7 +377,8 @@ img.photo { grid-area: photo; padding: 0; border: 0; margin: 0; width: 230px; he
           <li>I built an <a href="#work">AI security auditor</a> that checks other AI systems against NIST and MITRE frameworks</li>
           <li>I wrote a <a href="#writing">paper</a> on how Calc 1 optimization is what trains machine learning models</li>
           <li>Before college I was a summer scholar at George Mason's Tech &amp; Policy Institute and earned my <a href="#credentials">Network+, AWS and Azure certs</a></li>
-          <li>Outside of code I lift, play soccer, watch Manchester United, and talk about cars with anyone who'll listen</li>
+          <li>Outside of code I lift, play soccer, and talk about cars with anyone who'll listen</li>
+          <li>I follow Manchester United closely and watch every match, even the ones I regret. Type <button type="button" class="ggmu-btn" id="ggmu-btn">ggmu</button> anywhere on this page to see how they did last</li>
         </ul>
       </div>
     </section>
@@ -512,7 +529,7 @@ img.photo { grid-area: photo; padding: 0; border: 0; margin: 0; width: 230px; he
 
   <footer>
     <span>Made by Joel. Chantilly and Blacksburg, VA.</span>
-    <span>Type <b>hokies</b> anywhere, or <button type="button" class="egg" id="egg" aria-pressed="false">Switch to Hokie colors</button></span>
+    <span>Type <b>hokies</b> or <b>ggmu</b> anywhere, or <button type="button" class="egg" id="egg" aria-pressed="false">Switch to Hokie colors</button></span>
   </footer>
 </div>
 
@@ -559,7 +576,7 @@ img.photo { grid-area: photo; padding: 0; border: 0; margin: 0; width: 230px; he
   vp(); window.addEventListener("resize", vp);
   function theme() {
     var t = "Light";
-    $("a-theme").textContent = t + (document.documentElement.classList.contains("hokie") ? ", Hokie colors on" : "");
+    $("a-theme").textContent = t + (document.documentElement.classList.contains("hokie") ? ", Hokie colors on" : document.documentElement.classList.contains("united") ? ", United red on" : "");
   }
   theme();
   function tick() {
@@ -592,9 +609,78 @@ img.photo { grid-area: photo; padding: 0; border: 0; margin: 0; width: 230px; he
     catch (e) { done(false); }
   });
 
+  // Manchester United: fallback values (united.json overrides these).
+  var UNITED = {
+    lastWin: "2026-12-05",          // date of the last win (any competition)
+    lastResult: "L",                // W, D or L for the most recent match
+    lastMatch: "lost 2–1 at Crystal Palace"
+  };
+  function showDays() {
+    var p = UNITED.lastWin.split("-"), now = new Date();
+    var winDay = Date.UTC(+p[0], +p[1] - 1, +p[2]);
+    var today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    var muDays = Math.max(0, Math.round((today - winDay) / 864e5));
+    $("mu-days").textContent = muDays + (muDays > 7 ? " (send help)" : "");
+  }
+  showDays();
+  // united.json is refreshed every few hours from final scores; the values above are the fallback.
+  try {
+    fetch("united.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.lastWin || !d.lastResult) return;
+      UNITED.lastWin = d.lastWin; UNITED.lastResult = d.lastResult; UNITED.lastMatch = d.lastMatch || UNITED.lastMatch;
+      showDays();
+    }).catch(function () {});
+  } catch (e) {}
+  $("name").addEventListener("click", function () { $("mood").classList.toggle("show"); });
+
+  function toast(msg) {
+    var t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3800);
+  }
+  function weather(kind) {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = document.createElement("canvas"); c.className = "fx"; document.body.appendChild(c);
+    var x = c.getContext("2d"), W = c.width = innerWidth, H = c.height = innerHeight, parts = [], end = performance.now() + 3600;
+    var cols = ["#DA291C", "#FBE122", "#FFFFFF", "#111111"];
+    for (var k = 0; k < (kind === "W" ? 160 : 220); k++) {
+      parts.push(kind === "W"
+        ? { x: Math.random() * W, y: -Math.random() * H, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3, s: 5 + Math.random() * 6, r: Math.random() * 6, c: cols[k % 4] }
+        : { x: Math.random() * W, y: -Math.random() * H, vy: 9 + Math.random() * 6, l: 10 + Math.random() * 14 });
+    }
+    (function frame(now) {
+      x.clearRect(0, 0, W, H);
+      var fade = Math.min(1, (end - now) / 800);
+      x.globalAlpha = Math.max(0, fade);
+      if (kind !== "W") { x.fillStyle = "rgba(60,80,110,0.10)"; x.fillRect(0, 0, W, H); x.strokeStyle = kind === "D" ? "rgba(110,120,135,.45)" : "rgba(70,100,150,.6)"; x.lineWidth = 1.2; x.beginPath(); }
+      parts.forEach(function (p) {
+        if (kind === "W") {
+          p.x += p.vx; p.y += p.vy; p.r += .1;
+          x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); x.restore();
+        } else {
+          p.y += p.vy; if (p.y > H) p.y = -p.l; x.moveTo(p.x, p.y); x.lineTo(p.x - 2, p.y + p.l);
+        }
+      });
+      if (kind !== "W") x.stroke();
+      if (now < end) requestAnimationFrame(frame); else c.remove();
+    })(performance.now());
+  }
+  function ggmu() {
+    var r = document.documentElement;
+    var on = r.classList.toggle("united");
+    if (on) r.classList.remove("hokie");
+    theme();
+    if (!on) { toast("Back to normal. Emotionally, too."); return; }
+    var msg = { W: "GGMU. They won the last one, so we celebrate.", D: "GGMU. They drew the last one. Light drizzle.", L: "GGMU. They " + UNITED.lastMatch + ", so it's raining." };
+    toast(msg[UNITED.lastResult] || "GGMU.");
+    weather(UNITED.lastResult);
+  }
+
+  $("ggmu-btn").addEventListener("click", ggmu);
+
   // Hokie colors: type "hokies" or use the footer button.
   function hokie() {
     var on = document.documentElement.classList.toggle("hokie");
+    if (on) document.documentElement.classList.remove("united");
     var b = $("egg");
     b.setAttribute("aria-pressed", on ? "true" : "false");
     b.textContent = on ? "Switch back to blue" : "Switch to Hokie colors";
@@ -606,6 +692,7 @@ img.photo { grid-area: photo; padding: 0; border: 0; margin: 0; width: 230px; he
     if (e.metaKey || e.ctrlKey || e.altKey || !e.key || e.key.length !== 1) return;
     buf = (buf + e.key.toLowerCase()).slice(-6);
     if (buf === "hokies") { buf = ""; hokie(); }
+    else if (buf.slice(-4) === "ggmu") { buf = ""; ggmu(); }
   });
 })();
 </script>
