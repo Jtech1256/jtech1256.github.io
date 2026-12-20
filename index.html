@@ -481,7 +481,7 @@ body, .top, section.block, footer, .audit, .audit header, .steps, .now, img.phot
       <div><h2>About</h2></div>
       <div class="prose">
         <ul class="facts">
-          <li>I'm a freshman studying Computational Modeling and Data Analytics at <a href="https://www.vt.edu/" target="_blank" rel="noopener noreferrer">Virginia Tech</a></li>
+          <li><span id="year-line">I'm a <span id="class-year">freshman</span> studying</span> Computational Modeling and Data Analytics at <a href="https://www.vt.edu/" target="_blank" rel="noopener noreferrer">Virginia Tech</a></li>
           <li>I grew up in Chantilly, Virginia and went to Chantilly High School</li>
           <li>On campus I'm the social media chair for CS Careers and a member of the African Student Association</li>
           <li>My team took 2nd at <a href="#projects">VT Hacks</a> with an app that tells you what to eat on campus</li>
@@ -859,6 +859,17 @@ body, .top, section.block, footer, .audit, .audit header, .steps, .now, img.phot
     try { seen = localStorage.getItem("themeHintSeen"); pick = localStorage.getItem("theme"); } catch (e) { return; }
     if (seen || pick) return;
     setTimeout(function () { $("theme-hint").hidden = false; setTimeout(hideHint, 9000); }, window.__introPlayed ? 3600 : 900);
+  })();
+
+  // Class year: moves up every August until graduation in May 2030.
+  (function () {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth(); // 0 = Jan, 7 = Aug
+    var schoolYearStart = m >= 7 ? y : y - 1;                       // the fall that starts this school year
+    var idx = schoolYearStart - 2026;                                 // 0 = 2026–27
+    var names = ["freshman", "sophomore", "junior", "senior"];
+    var graduated = now >= new Date(2030, 4, 15);
+    if (graduated) $("year-line").textContent = "I graduated in 2030 with a degree in";
+    else if (idx >= 0 && idx < names.length) $("class-year").textContent = names[idx];
   })();
 
   // Hokie colors: type "hokies" or use the footer button.
